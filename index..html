@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe Coding 核心 AI 工具解析資訊圖表</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            claude: '#D97706', // Warm Amber
+                            cursor: '#3B82F6', // Vibrant Blue
+                            windsurf: '#06B6D4', // Cyan Wave
+                            copilot: '#10B981', // Emerald Green
+                            dark: '#0B0F17',
+                            cardDark: '#111827',
+                            cardBorder: '#1F2937'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #080C14;
+            color: #F3F4F6;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-panel-light {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .glow-claude { box-shadow: 0 0 25px -5px rgba(217, 119, 6, 0.3); }
+        .glow-cursor { box-shadow: 0 0 25px -5px rgba(59, 130, 246, 0.3); }
+        .glow-windsurf { box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.3); }
+        .glow-copilot { box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.3); }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #A78BFA 0%, #38BDF8 50%, #34D399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gradient-border {
+            position: relative;
+            border-radius: 1rem;
+        }
+        .gradient-border::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: 1rem;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(167, 139, 250, 0.4), rgba(56, 189, 248, 0.1), rgba(52, 211, 153, 0.4));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F17;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1F2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+
+        .animated-pulse-line {
+            background: linear-gradient(90deg, transparent, #38BDF8, transparent);
+            background-size: 200% 100%;
+            animation: pulseLine 2.5s infinite linear;
+        }
+
+        @keyframes pulseLine {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-purple-500 selection:text-white transition-colors duration-300">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-gray-800/80 px-4 lg:px-8 py-3.5">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-purple-500/20">
+                    <i class="fa-solid font-mono text-lg text-white">⚡</i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                        Vibe Coding <span class="text-xs px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">AI 工具地圖</span>
+                    </h1>
+                    <p class="text-xs text-gray-400">底層大腦與開發載體全景解析</p>
+                </div>
+            </div>
+
+            <!-- Nav Links -->
+            <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-gray-300">
+                <a href="#architecture" class="hover:text-purple-400 transition-colors">架構定位</a>
+                <a href="#tools" class="hover:text-purple-400 transition-colors">四大工具</a>
+                <a href="#comparison" class="hover:text-purple-400 transition-colors">對比矩陣</a>
+                <a href="#workflow" class="hover:text-purple-400 transition-colors">黃金組合流程</a>
+                <a href="#quiz" class="hover:text-purple-400 transition-colors">工具推薦測驗</a>
+            </nav>
+
+            <div class="flex items-center space-x-3">
+                <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 rounded-lg bg-gray-800/80 hover:bg-gray-700 text-gray-300 transition-all border border-gray-700">
+                    <i class="fa-solid fa-moon text-yellow-400" id="themeIcon"></i>
+                </button>
+                <a href="#quiz" class="hidden sm:inline-flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-md shadow-purple-900/40 transition-all">
+                    <span>測驗你的 Vibe</span>
+                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="relative py-16 px-4 overflow-hidden">
+        <!-- Ambient Glow Backdrops -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-purple-600/15 blur-[120px] rounded-full pointer-events-none"></div>
+        <div class="absolute top-1/3 left-1/4 w-[300px] h-[300px] bg-cyan-600/10 blur-[100px] rounded-full pointer-events-none"></div>
+
+        <div class="max-w-5xl mx-auto text-center relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-900/30 border border-purple-500/30 text-purple-300 text-xs font-medium mb-6 backdrop-blur-md">
+                <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+                <span>寫程式不再只是刻代碼，而是「指揮與氛圍控制」</span>
+            </div>
+            
+            <h1 class="text-4xl md:text-6xl font-black tracking-tight mb-6 leading-tight">
+                Vibe Coding <span class="gradient-text">核心 AI 工具</span> 解析
+            </h1>
+            
+            <p class="text-base md:text-lg text-gray-300 max-w-3xl mx-auto mb-10 leading-relaxed font-normal">
+                在 Vibe Coding 的新時代，AI 工具分為<strong class="text-amber-400 font-semibold">「底層大腦 (LLM 模型)」</strong>與<strong class="text-cyan-400 font-semibold">「整合載體 (AI IDE / 外掛)」</strong>。了解它們的分工，才能疊加出極致開發效率。
+            </p>
+
+            <!-- Quick Metrics Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+                <div class="glass-panel p-4 rounded-xl text-center border-t-2 border-amber-500/50">
+                    <div class="text-xs text-gray-400 mb-1">底層最強大腦</div>
+                    <div class="text-lg font-bold text-amber-400 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-brain"></i> Claude 3.5
+                    </div>
+                </div>
+                <div class="glass-panel p-4 rounded-xl text-center border-t-2 border-blue-500/50">
+                    <div class="text-xs text-gray-400 mb-1">AI 原生 IDE 領頭羊</div>
+                    <div class="text-lg font-bold text-blue-400 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-code"></i> Cursor
+                    </div>
+                </div>
+                <div class="glass-panel p-4 rounded-xl text-center border-t-2 border-cyan-500/50">
+                    <div class="text-xs text-gray-400 mb-1">Agent 代理後起之秀</div>
+                    <div class="text-lg font-bold text-cyan-400 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-robot"></i> Windsurf
+                    </div>
+                </div>
+                <div class="glass-panel p-4 rounded-xl text-center border-t-2 border-emerald-500/50">
+                    <div class="text-xs text-gray-400 mb-1">最普及企業外掛</div>
+                    <div class="text-lg font-bold text-emerald-400 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-plug"></i> GH Copilot
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 1: Core Architecture Diagram -->
+    <section id="architecture" class="py-12 px-4 max-w-7xl mx-auto">
+        <div class="text-center mb-10">
+            <h2 class="text-2xl md:text-3xl font-bold text-white mb-3">AI 開發生態：大腦與載體的分工</h2>
+            <p class="text-sm text-gray-400 max-w-xl mx-auto">LLM 提供邏輯推導能力，而 IDE 載體提供 Codebase 檢索、檔案讀寫與 Terminal 指令執行權限。</p>
+        </div>
+
+        <div class="glass-panel p-6 md:p-10 rounded-2xl relative overflow-hidden gradient-border">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                
+                <!-- Model (Brain) -->
+                <div class="lg:col-span-4 bg-gradient-to-b from-amber-950/40 to-amber-900/10 border border-amber-500/30 rounded-xl p-6 text-center relative group hover:border-amber-500/60 transition-all">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-amber-500 text-black text-[11px] font-extrabold rounded-full uppercase tracking-wider">
+                        底層大腦 (Engine)
+                    </div>
+                    <div class="w-16 h-16 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl mx-auto mb-4 border border-amber-500/40">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-amber-300 mb-2">Claude 3.5 Sonnet</h3>
+                    <p class="text-xs text-gray-300 leading-relaxed">
+                        負責邏輯推理、代碼架構設計、Bug 根本原因分析與複雜演算法生成。
+                    </p>
+                    <div class="mt-4 pt-4 border-t border-amber-500/20 flex flex-wrap justify-center gap-1.5 text-[11px]">
+                        <span class="px-2 py-0.5 bg-amber-500/10 text-amber-300 rounded border border-amber-500/20">高長脈絡理解</span>
+                        <span class="px-2 py-0.5 bg-amber-500/10 text-amber-300 rounded border border-amber-500/20">代碼品質頂尖</span>
+                    </div>
+                </div>
+
+                <!-- Connection Arrow / Flow -->
+                <div class="lg:col-span-1 flex flex-col items-center justify-center text-gray-500 my-2 lg:my-0">
+                    <div class="hidden lg:flex items-center space-x-2">
+                        <div class="w-12 h-1 bg-gradient-to-r from-amber-500 to-blue-500 rounded animated-pulse-line"></div>
+                        <i class="fa-solid fa-chevron-right text-purple-400"></i>
+                    </div>
+                    <div class="lg:hidden flex flex-col items-center space-y-2">
+                        <i class="fa-solid fa-chevron-down text-purple-400 text-xl animate-bounce"></i>
+                    </div>
+                    <span class="text-[11px] font-mono text-purple-300 mt-1">API 驅動注入</span>
+                </div>
+
+                <!-- Carriers / IDEs (Hosts) -->
+                <div class="lg:col-span-7 bg-gray-900/60 border border-gray-800 rounded-xl p-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-gray-800 pb-3">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-blue-400"></i>
+                            <h3 class="text-lg font-bold text-white">整合載體與開發介面 (AI IDE / Extension)</h3>
+                        </div>
+                        <span class="text-xs text-gray-400">VS Code 生態體系衍生</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Cursor -->
+                        <div class="p-4 rounded-lg bg-blue-950/20 border border-blue-500/30 hover:border-blue-500 transition-all">
+                            <div class="flex items-center gap-2 font-bold text-blue-400 mb-1 text-sm">
+                                <i class="fa-solid fa-bolt"></i> Cursor
+                            </div>
+                            <p class="text-[11px] text-gray-400">Composer 多檔重構 + 向量化 Indexing</p>
+                        </div>
+
+                        <!-- Windsurf -->
+                        <div class="p-4 rounded-lg bg-cyan-950/20 border border-cyan-500/30 hover:border-cyan-500 transition-all">
+                            <div class="flex items-center gap-2 font-bold text-cyan-400 mb-1 text-sm">
+                                <i class="fa-solid fa-water"></i> Windsurf
+                            </div>
+                            <p class="text-[11px] text-gray-400">Cascade 代理串流 + 終端診斷執行</p>
+                        </div>
+
+                        <!-- GitHub Copilot -->
+                        <div class="p-4 rounded-lg bg-emerald-950/20 border border-emerald-500/30 hover:border-emerald-500 transition-all">
+                            <div class="flex items-center gap-2 font-bold text-emerald-400 mb-1 text-sm">
+                                <i class="fa-brands fa-github"></i> GH Copilot
+                            </div>
+                            <p class="text-[11px] text-gray-400">企業級安全 + GitHub 平台深層結合</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Detailed Tool Cards -->
+    <section id="tools" class="py-12 px-4 max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+            <div>
+                <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">四大核心工具深度剖析</h2>
+                <p class="text-sm text-gray-400">點擊卡片可查看詳細功能亮點與最佳應用場景</p>
+            </div>
+            <!-- Filter Tabs -->
+            <div class="flex flex-wrap gap-2 text-xs">
+                <button onclick="filterTools('all')" class="tool-filter-btn px-3 py-1.5 rounded-lg bg-purple-600 text-white font-medium transition-all" data-filter="all">全部展示</button>
+                <button onclick="filterTools('model')" class="tool-filter-btn px-3 py-1.5 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 transition-all" data-filter="model">底層模型</button>
+                <button onclick="filterTools('ide')" class="tool-filter-btn px-3 py-1.5 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 transition-all" data-filter="ide">AI 原生 IDE</button>
+                <button onclick="filterTools('plugin')" class="tool-filter-btn px-3 py-1.5 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 transition-all" data-filter="plugin">IDE 外掛</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="toolsGrid">
+
+            <!-- Card 1: Claude 3.5 Sonnet -->
+            <div class="tool-card glass-panel rounded-2xl p-6 border-l-4 border-l-amber-500 transition-all duration-300 hover:scale-[1.01] glow-claude" data-category="model">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl border border-amber-500/30">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                                Claude 3.5 Sonnet
+                            </h3>
+                            <span class="text-xs text-amber-400 font-mono">Anthropic • LLM 模型</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                        AI 開發「最強大腦」
+                    </span>
+                </div>
+
+                <p class="text-sm text-gray-300 mb-5 leading-relaxed">
+                    提供邏輯推理與程式碼生成能力的核心驅動引擎，被全球開發者公認為目前編程領域最頂尖的大型語言模型。
+                </p>
+
+                <!-- Key Features List -->
+                <div class="space-y-2.5 mb-6">
+                    <div class="flex items-start gap-2.5 text-xs text-gray-300">
+                        <i class="fa-solid fa-circle-check text-amber-400 mt-0.5"></i>
+                        <span><strong>極強邏輯與代碼能力：</strong> 在複雜邏輯推理與架構設計上表現傑出。</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 text-xs text-gray-300">
+                        <i class="fa-solid fa-circle-check text-amber-400 mt-0.5"></i>
+                        <span><strong>脈絡理解力極佳：</strong> 精準捕捉長篇上下文，大幅減少邏輯漏洞。</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 text-xs text-gray-300">
+                        <i class="fa-solid fa-circle-check text-amber-400 mt-0.5"></i>
+                        <span><strong>Vibe Coding 預設首選：</strong> Cursor 與 Windsurf 底層預設的核心推導引擎。</span>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-800 flex justify-between items-center text-xs">
+                    <span class="text-gray-400">適合：架構設計、難題攻堅、Web 問答</span>
+                    <button onclick="openToolDetail('claude')" class="text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1">
+                        詳情 <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 2: Cursor -->
+            <div class="tool-card glass-panel rounded-2xl p-6 border-l-4 border-l-blue-500 transition-all duration-300 hover:scale-[1.01] glow-cursor" data-category="ide">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-2xl border border-blue-500/30">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Cursor</h3>
+                            <span class="text-xs text-blue-400 font-mono">Anysphere • AI Native IDE</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/40">
+                        AI 原生 IDE 領頭羊
+                    </span>
+                </div>
+
+                <p class="text-sm text-gray-300 mb-5 leading-relaxed">
+                    基於 VS Code 打造，將 AI 深度融入編輯器每個角落。完美支援一鍵轉移所有 VS Code 外掛與個人設定。
+                </p>
+
+                <!-- Key Features List -->
+                <div class="space-y-2.5 mb-6">
+                    <div class="flex items-start gap-2.5 text-xs text-gray-300">
+                        <i class="fa-solid fa-circle-check text-blue-400 mt-0.5"></i>
+                        <span><strong>Composer (多檔案整合生成)：</strong> 同時跨檔新增重構，自動連動前後端與 API。</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 text-xs text-gray-300">
+                        <i class="fa-solid fa-circle-check text-blue-400 mt-0.5"></i>
+                        <span><strong>Codebase Indexing：</strong> 向量化整份專案，使用 <code class="bg-blue-900/50 px-1 py-0.5 rounded text-blue-200">@Codebase</code> 精準理解。</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 text-xs text-gray-300">
+                        <i class="fa-solid fa-circle-check text-blue-400 mt-0.5"></i>
+                        <span><strong>Smart Tab 補全：</strong> 預測多行補全與下一個修改位置。</span>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-800 flex justify-between items-center text-xs">
+                    <span class="text-gray-400">適合：全棧原型開發、快速功能迭代</span>
+                    <button onclick="openToolDetail('cursor')" class="text-blue-400 hover:text-blue-300 font-semibold flex items-center gap-1">
+                        詳情 <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 3: Windsurf -->
+            <div class="tool-card glass-panel rounded-2xl p-6 border-l-4 border-l-cyan-500 transition-all duration-300 hover:scale-[1.01] glow-windsurf" data-category="ide">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-2xl border border-cyan-500/30">
+                            <i class="fa-solid fa-water"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Windsurf</h3>
+                            <span class="text-xs text-cyan-400 font-mono">Codeium • Agent IDE</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                        Agent 代理後起之秀
+                    </span>
+                </div>
+
+                <p class="text-sm text-gray-300 mb-5 leading-relaxed">
+                    同樣基於 VS Code，主打「Agent + Human」的連續流暢協作概念，讓 AI 擁有更高的自主執行動力。
+                </p>
+
+                <!-- Key Features List -->
+                <div class="space-y-2.5 mb-6">
+                    <div class="flex items-start gap-2.5 text-xs text-gray-300">
+                        <i class="fa-solid fa-circle-check text-cyan-400 mt-0.5"></i>
+                        <span><strong>Cascade 流動機制：</strong> AI 自主執行 Terminal 命令、讀取 Error log 並自我修復。</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 text-xs text-gray-300">
+                        <i class="fa-solid fa-circle-check text-cyan-400 mt-[2px]"></i>
+                        <span><strong>自動主動診斷：</strong> 程式報錯時主動捕捉 Console logs 展開下一波自動修復。</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 text-xs text-gray-300">
+                        <i class="fa-solid fa-circle-check text-cyan-400 mt-[2px]"></i>
+                        <span><strong>即時情境感知：</strong> 極其敏捷地追蹤目前打開檔案與游標位置。</span>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-800 flex justify-between items-center text-xs">
+                    <span class="text-gray-400">適合：高自主度 Agent 協作、除錯導向</span>
+                    <button onclick="openToolDetail('windsurf')" class="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1">
+                        詳情 <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 4: GitHub Copilot -->
+            <div class="tool-card glass-panel rounded-2xl p-6 border-l-4 border-l-emerald-500 transition-all duration-300 hover:scale-[1.01] glow-copilot" data-category="plugin">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl border border-emerald-500/30">
+                            <i class="fa-brands fa-github"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">GitHub Copilot</h3>
+                            <span class="text-xs text-emerald-400 font-mono">GitHub / MS • 外掛擴充</span>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                        最普及的 AI 寫手
+                    </span>
+                </div>
+
+                <p class="text-sm text-gray-300 mb-5 leading-relaxed">
+                    跨 IDE 擴充外掛，深植於微軟與 GitHub 生態系，是目前全球企業與大型團隊採用度最高的 AI 輔助開發工具。
+                </p>
+
+                <!-- Key Features List -->
+                <div class="space-y-2.5 mb-6">
+                    <div class="flex items-start gap-2.5 text-xs text-gray-300">
+                        <i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
+                        <span><strong>企業級生態整合：</strong> 與 PR、Issues、Enterprise 資安認證深度結合。</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 text-xs text-gray-300">
+                        <i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
+                        <span><strong>廣泛跨平台相容：</strong> 支援 VS Code, Visual Studio, JetBrains 全系列。</span>
+                    </div>
+                    <div class="flex items-start gap-2.5 text-xs text-gray-300">
+                        <i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i>
+                        <span><strong>Copilot Workspace：</strong> 持續注入 Agent 級自動處理複雜任務能力。</span>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-800 flex justify-between items-center text-xs">
+                    <span class="text-gray-400">適合：企業大廠開發、習慣舊 IDE 環境</span>
+                    <button onclick="openToolDetail('copilot')" class="text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1">
+                        詳情 <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Section 3: Interactive Comparison Matrix -->
+    <section id="comparison" class="py-12 px-4 max-w-7xl mx-auto">
+        <div class="text-center mb-10">
+            <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">四大工具對比一覽表</h2>
+            <p class="text-sm text-gray-400">全方位比較定位、核心優勢與最佳適用場景</p>
+        </div>
+
+        <div class="glass-panel rounded-2xl overflow-hidden border border-gray-800 shadow-2xl">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-gray-300">
+                    <thead class="bg-gray-900/90 text-xs text-gray-400 uppercase border-b border-gray-800 font-mono">
+                        <tr>
+                            <th scope="col" class="py-4 px-6 font-bold text-white">工具 / 模型</th>
+                            <th scope="col" class="py-4 px-6">定位與形態</th>
+                            <th scope="col" class="py-4 px-6">核心優勢</th>
+                            <th scope="col" class="py-4 px-6">最適合的使用場景</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-800/60">
+                        <!-- Claude 3.5 Sonnet -->
+                        <tr class="hover:bg-amber-950/10 transition-colors">
+                            <td class="py-4 px-6 font-bold text-amber-400 flex items-center gap-2">
+                                <i class="fa-solid fa-brain"></i>
+                                <span>Claude 3.5 Sonnet</span>
+                            </td>
+                            <td class="py-4 px-6">
+                                <span class="px-2 py-1 rounded bg-amber-500/10 text-amber-300 text-xs border border-amber-500/20">底層 AI 模型</span>
+                            </td>
+                            <td class="py-4 px-6 font-medium text-white">
+                                邏輯思考最強、代碼品質極高
+                            </td>
+                            <td class="py-4 px-6 text-gray-300">
+                                作為各 IDE 的後端推理引擎，或直接於 Web 頁面詢問架構與演算法
+                            </td>
+                        </tr>
+
+                        <!-- Cursor -->
+                        <tr class="hover:bg-blue-950/10 transition-colors">
+                            <td class="py-4 px-6 font-bold text-blue-400 flex items-center gap-2">
+                                <i class="fa-solid fa-bolt"></i>
+                                <span>Cursor</span>
+                            </td>
+                            <td class="py-4 px-6">
+                                <span class="px-2 py-1 rounded bg-blue-500/10 text-blue-300 text-xs border border-blue-500/20">AI 原生 IDE</span>
+                            </td>
+                            <td class="py-4 px-6 font-medium text-white">
+                                多檔案同時編輯（Composer）、操作順暢
+                            </td>
+                            <td class="py-4 px-6 text-gray-300">
+                                追求極致開發速度、需要生成全棧（Full-stack）原型專案的開發者
+                            </td>
+                        </tr>
+
+                        <!-- Windsurf -->
+                        <tr class="hover:bg-cyan-950/10 transition-colors">
+                            <td class="py-4 px-6 font-bold text-cyan-400 flex items-center gap-2">
+                                <i class="fa-solid fa-water"></i>
+                                <span>Windsurf</span>
+                            </td>
+                            <td class="py-4 px-6">
+                                <span class="px-2 py-1 rounded bg-cyan-500/10 text-cyan-300 text-xs border border-cyan-500/20">AI 原生 Agent IDE</span>
+                            </td>
+                            <td class="py-4 px-6 font-medium text-white">
+                                Agent 式自主除錯與指令執行 (Cascade)
+                            </td>
+                            <td class="py-4 px-6 text-gray-300">
+                                喜歡自主度高、讓 AI 當實習生自動執行命令與修復 Bug 的工作流
+                            </td>
+                        </tr>
+
+                        <!-- GitHub Copilot -->
+                        <tr class="hover:bg-emerald-950/10 transition-colors">
+                            <td class="py-4 px-6 font-bold text-emerald-400 flex items-center gap-2">
+                                <i class="fa-brands fa-github"></i>
+                                <span>GitHub Copilot</span>
+                            </td>
+                            <td class="py-4 px-6">
+                                <span class="px-2 py-1 rounded bg-emerald-500/10 text-emerald-300 text-xs border border-emerald-500/20">傳統 IDE 外掛</span>
+                            </td>
+                            <td class="py-4 px-6 font-medium text-white">
+                                企業資安完善、無縫整合 GitHub
+                            </td>
+                            <td class="py-4 px-6 text-gray-300">
+                                已有習慣的 IDE（如 JetBrains），或在大型企業環境下開發
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Golden Combo Workflow Simulator -->
+    <section id="workflow" class="py-12 px-4 max-w-7xl mx-auto">
+        <div class="glass-panel rounded-3xl p-6 md:p-10 border border-purple-500/30 relative overflow-hidden">
+            <!-- Background Glow -->
+            <div class="absolute -right-20 -bottom-20 w-80 h-80 bg-purple-600/20 blur-[100px] rounded-full"></div>
+
+            <div class="max-w-3xl mb-8">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-semibold mb-3 border border-purple-500/30">
+                    <i class="fa-solid fa-crown text-amber-400"></i> 黃金組合策略
+                </div>
+                <h2 class="text-2xl md:text-4xl font-extrabold text-white mb-3">
+                    如何搭配使用以達到最佳「Vibe」？
+                </h2>
+                <p class="text-gray-300 text-sm leading-relaxed">
+                    最常見且最強悍的 Vibe Coding 黃金組合：<br>
+                    <strong class="text-purple-300">「使用 Cursor 或 Windsurf 作為 IDE 介面 + 選擇 Claude 3.5 Sonnet 作為底層推導模型」</strong>
+                </p>
+            </div>
+
+            <!-- Interactive Step-by-Step Simulator -->
+            <div class="bg-gray-950/80 rounded-2xl p-6 border border-gray-800">
+                <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
+                    <h3 class="font-mono text-sm text-purple-400 font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-play"></i> Vibe Coding 黃金工作流模擬器
+                    </h3>
+                    <span class="text-xs text-gray-500">點擊下方步驟觀看 AI 執行機制</span>
+                </div>
+
+                <!-- Steps Navigation -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-6" id="simStepsNav">
+                    <button onclick="setSimStep(1)" id="simBtn1" class="sim-btn p-3 rounded-xl border border-purple-500 bg-purple-500/20 text-white text-left transition-all">
+                        <div class="text-[10px] text-purple-300 font-mono">STEP 1</div>
+                        <div class="text-xs font-bold mt-0.5">自然語言需求 (Prompt)</div>
+                    </button>
+                    <button onclick="setSimStep(2)" id="simBtn2" class="sim-btn p-3 rounded-xl border border-gray-800 bg-gray-900 text-gray-400 text-left transition-all">
+                        <div class="text-[10px] text-gray-500 font-mono">STEP 2</div>
+                        <div class="text-xs font-bold mt-0.5">Claude 3.5 架構規劃</div>
+                    </button>
+                    <button onclick="setSimStep(3)" id="simBtn3" class="sim-btn p-3 rounded-xl border border-gray-800 bg-gray-900 text-gray-400 text-left transition-all">
+                        <div class="text-[10px] text-gray-500 font-mono">STEP 3</div>
+                        <div class="text-xs font-bold mt-0.5">IDE 多檔自動生成</div>
+                    </button>
+                    <button onclick="setSimStep(4)" id="simBtn4" class="sim-btn p-3 rounded-xl border border-gray-800 bg-gray-900 text-gray-400 text-left transition-all">
+                        <div class="text-[10px] text-gray-500 font-mono">STEP 4</div>
+                        <div class="text-xs font-bold mt-0.5">Agent 自主除錯與上線</div>
+                    </button>
+                </div>
+
+                <!-- Step Details Box -->
+                <div id="simContent" class="p-5 rounded-xl bg-gray-900/90 border border-gray-800 min-h-[160px] flex flex-col justify-center">
+                    <!-- Dynamic JS content injected here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Tool Recommendation Quiz -->
+    <section id="quiz" class="py-12 px-4 max-w-4xl mx-auto">
+        <div class="glass-panel p-6 md:p-10 rounded-3xl text-center relative border border-gray-800">
+            <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">尋找最適合你的 Vibe AI 工具</h2>
+            <p class="text-xs md:text-sm text-gray-400 mb-8">回答 3 個簡單問題，即刻獲得最佳工具搭配建議！</p>
+
+            <div id="quizContainer" class="text-left bg-gray-900/60 p-6 rounded-2xl border border-gray-800">
+                <!-- Question 1 -->
+                <div id="q1" class="quiz-step">
+                    <h3 class="text-base font-bold text-purple-300 mb-4">1. 你目前的開發環境與習慣是什麼？</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center p-3.5 rounded-xl bg-gray-800/60 hover:bg-gray-800 border border-gray-700/60 cursor-pointer transition-all">
+                            <input type="radio" name="q1" value="vscode" class="text-purple-500 focus:ring-purple-500" checked>
+                            <span class="ml-3 text-sm text-gray-200">使用 VS Code，並願意嘗試基於 VS Code 的新 AI 編輯器</span>
+                        </label>
+                        <label class="flex items-center p-3.5 rounded-xl bg-gray-800/60 hover:bg-gray-800 border border-gray-700/60 cursor-pointer transition-all">
+                            <input type="radio" name="q1" value="traditional" class="text-purple-500 focus:ring-purple-500">
+                            <span class="ml-3 text-sm text-gray-200">習慣 JetBrains / Visual Studio 或企業限制無法更換 IDE</span>
+                        </label>
+                    </div>
+                    <button onclick="nextQuizStep(2)" class="mt-6 px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold transition-all">下一題 <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+
+                <!-- Question 2 -->
+                <div id="q2" class="quiz-step hidden">
+                    <h3 class="text-base font-bold text-purple-300 mb-4">2. 你最希望 AI 幫你處理什麼樣的任務？</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center p-3.5 rounded-xl bg-gray-800/60 hover:bg-gray-800 border border-gray-700/60 cursor-pointer transition-all">
+                            <input type="radio" name="q2" value="multifile" class="text-purple-500 focus:ring-purple-500" checked>
+                            <span class="ml-3 text-sm text-gray-200">跨多個檔案自動生成完整功能 (Full-stack 原型與重構)</span>
+                        </label>
+                        <label class="flex items-center p-3.5 rounded-xl bg-gray-800/60 hover:bg-gray-800 border border-gray-700/60 cursor-pointer transition-all">
+                            <input type="radio" name="q2" value="agent" class="text-purple-500 focus:ring-purple-500">
+                            <span class="ml-3 text-sm text-gray-200">讓 AI 自主執行 Terminal 指令、讀取報錯並自動修正</span>
+                        </label>
+                        <label class="flex items-center p-3.5 rounded-xl bg-gray-800/60 hover:bg-gray-800 border border-gray-700/60 cursor-pointer transition-all">
+                            <input type="radio" name="q2" value="completion" class="text-purple-500 focus:ring-purple-500">
+                            <span class="ml-3 text-sm text-gray-200">即時程式碼行補全與內嵌 Chat 對話問答</span>
+                        </label>
+                    </div>
+                    <div class="flex gap-3 mt-6">
+                        <button onclick="nextQuizStep(1)" class="px-4 py-2.5 bg-gray-800 text-gray-300 rounded-xl text-xs font-bold hover:bg-gray-700">上一題</button>
+                        <button onclick="calculateQuizResult()" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold transition-all">看推薦結果 <i class="fa-solid fa-sparkles ml-1"></i></button>
+                    </div>
+                </div>
+
+                <!-- Quiz Result -->
+                <div id="quizResult" class="quiz-step hidden text-center py-4">
+                    <div id="quizResultContent"></div>
+                    <button onclick="resetQuiz()" class="mt-6 text-xs text-purple-400 hover:underline">重新測驗</button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Tool Detail Modal Popup -->
+    <div id="toolModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-panel w-full max-w-lg rounded-2xl p-6 border border-gray-700 relative shadow-2xl animate-in fade-in zoom-in duration-200">
+            <button onclick="closeToolDetail()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="modalBody">
+                <!-- Injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+    <footer class="border-t border-gray-800 py-8 text-center text-xs text-gray-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2">
+                <span class="text-purple-400 font-bold">Vibe Coding Infographic</span>
+                <span>• Powered by Claude 3.5 Sonnet</span>
+            </div>
+            <p>「只出嘴巴與想法，AI 自動幫你完成應用」</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Theme Toggle Functionality
+        let isDark = true;
+        function toggleTheme() {
+            isDark = !isDark;
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('themeIcon');
+            
+            if (!isDark) {
+                html.classList.remove('dark');
+                document.body.style.backgroundColor = '#F8FAFC';
+                document.body.style.color = '#0F172A';
+                themeIcon.className = 'fa-solid fa-sun text-amber-500';
+            } else {
+                html.classList.add('dark');
+                document.body.style.backgroundColor = '#080C14';
+                document.body.style.color = '#F3F4F6';
+                themeIcon.className = 'fa-solid fa-moon text-yellow-400';
+            }
+        }
+
+        // Filter Tool Cards
+        function filterTools(category) {
+            const cards = document.querySelectorAll('.tool-card');
+            const btns = document.querySelectorAll('.tool-filter-btn');
+
+            btns.forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = 'tool-filter-btn px-3 py-1.5 rounded-lg bg-purple-600 text-white font-medium transition-all';
+                } else {
+                    btn.className = 'tool-filter-btn px-3 py-1.5 rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 transition-all';
+                }
+            });
+
+            cards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Simulator Step Management
+        const simStepData = {
+            1: {
+                title: "1. 提出想法與 Prompt (自然語言)",
+                desc: "開發者只需在 Cursor/Windsurf 的對話框中輸入高階需求，例如：<code class='bg-purple-950/80 px-2 py-1 rounded text-purple-200 text-xs'>「幫我製作一個包含認證、Tailwind UI 與 SQLite 資料庫的待辦事項 App」</code>。",
+                icon: "fa-regular fa-comment-dots text-purple-400"
+            },
+            2: {
+                title: "2. Claude 3.5 Sonnet 推理與拆解",
+                desc: "底層模型（Claude 3.5 Sonnet）接收 Prompt，精準分析全棧架構，自動規劃資料庫 Schema、API 路由與前端組件邏輯，並確保無漏洞。",
+                icon: "fa-solid fa-brain text-amber-400"
+            },
+            3: {
+                title: "3. IDE (Cursor/Windsurf) 跨檔案執行",
+                desc: "Cursor Composer 或 Windsurf Cascade 觸發多檔案同步寫入，自動創建 <span class='text-blue-300 font-mono'>index.html</span>, <span class='text-blue-300 font-mono'>server.js</span>, <span class='text-blue-300 font-mono'>schema.sql</span> 並完成連動。",
+                icon: "fa-solid fa-bolt text-blue-400"
+            },
+            4: {
+                title: "4. Agent 自動執行與 Console 除錯",
+                desc: "IDE Agent 自動開啟 Terminal 運行 <code class='bg-gray-800 px-1 py-0.5 rounded'>npm install</code> 與測試指令，若有 Error 則由 Agent 自動讀取 Console 日誌修復，直到 App 完全正常運作！",
+                icon: "fa-solid fa-circle-check text-emerald-400"
+            }
+        };
+
+        function setSimStep(stepNum) {
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`simBtn${i}`);
+                if (i === stepNum) {
+                    btn.className = "sim-btn p-3 rounded-xl border border-purple-500 bg-purple-500/20 text-white text-left transition-all";
+                } else {
+                    btn.className = "sim-btn p-3 rounded-xl border border-gray-800 bg-gray-900 text-gray-400 text-left transition-all";
+                }
+            }
+
+            const data = simStepData[stepNum];
+            const container = document.getElementById('simContent');
+            container.innerHTML = `
+                <div class="flex items-start gap-4 animate-in fade-in duration-300">
+                    <div class="text-3xl mt-1">${data.icon}</div>
+                    <div>
+                        <h4 class="text-base font-bold text-white mb-2">${data.title}</h4>
+                        <p class="text-xs text-gray-300 leading-relaxed">${data.desc}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize Simulator
+        setSimStep(1);
+
+        // Tool Details Data for Modal
+        const toolDetails = {
+            claude: {
+                title: "Claude 3.5 Sonnet",
+                badge: "LLM 大型語言模型",
+                color: "amber",
+                developer: "Anthropic",
+                content: `
+                    <p class="text-sm text-gray-300 mb-4">Claude 3.5 Sonnet 是 Anthropic 發布的標竿模型，被公認為當前最擅長編寫 Code 的 LLM。</p>
+                    <h5 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">為什麼是 Vibe Coding 首選？</h5>
+                    <ul class="text-xs text-gray-300 space-y-2 list-disc list-inside mb-4">
+                        <li>在 HumanEval 與 SWE-bench 編程評測中名列前茅。</li>
+                        <li>對於繁體中文與複雜 Prompt 的指令遵循力非常強。</li>
+                        <li>能完美處理數千行代碼的長上下文，不會輕易「遺忘」前文。</li>
+                    </ul>
+                `
+            },
+            cursor: {
+                title: "Cursor",
+                badge: "AI Native IDE",
+                color: "blue",
+                developer: "Anysphere",
+                content: `
+                    <p class="text-sm text-gray-300 mb-4">Cursor 是目前最受歡迎的 AI-Native 開發環境，從根本上重構了寫程式體驗。</p>
+                    <h5 class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2">核心殺手級功能：</h5>
+                    <ul class="text-xs text-gray-300 space-y-2 list-disc list-inside mb-4">
+                        <li><strong>Composer (Cmd+I)</strong>：允許同時生成與編輯多個檔案，直接打造完整 App。</li>
+                        <li><strong>@Mention 語境引用</strong>：可隨時 @Codebase, @Web, @Documentation 補充資訊。</li>
+                        <li><strong>智能修改預測</strong>：在按下 Tab 鍵時自動猜測下一步欲修改的位置。</li>
+                    </ul>
+                `
+            },
+            windsurf: {
+                title: "Windsurf",
+                badge: "Agent IDE",
+                color: "cyan",
+                developer: "Codeium",
+                content: `
+                    <p class="text-sm text-gray-300 mb-4">Windsurf 是 Codeium 推出的強大 IDE，將 Agent 式自主權提升到了全新高度。</p>
+                    <h5 class="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-2">核心殺手級功能：</h5>
+                    <ul class="text-xs text-gray-300 space-y-2 list-disc list-inside mb-4">
+                        <li><strong>Cascade 流動機制</strong>：讓 AI 不僅是給出代碼建議，還能幫你跑 Command、建立檔資料夾與自動修復報錯。</li>
+                        <li><strong>自動日誌對齊</strong>：終端出錯時無須手動複製，Windsurf 會自主讀取 Log 並提出修復方案。</li>
+                    </ul>
+                `
+            },
+            copilot: {
+                title: "GitHub Copilot",
+                badge: "Plugin / Extension",
+                color: "emerald",
+                developer: "GitHub / Microsoft",
+                content: `
+                    <p class="text-sm text-gray-300 mb-4">由微軟與 GitHub 攜手打造，擁有最堅實的企業認證與生態系鏈結。</p>
+                    <h5 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2">核心殺手級功能：</h5>
+                    <ul class="text-xs text-gray-300 space-y-2 list-disc list-inside mb-4">
+                        <li><strong>無縫相容舊 IDE</strong>：直接在 JetBrains (IntelliJ, PyCharm), VS Code 或 Visual Studio 中安裝。</li>
+                        <li><strong>GitHub 生態整合成熟</strong>：能直接讀取 GitHub Issues、PR 與 Code Reviews。</li>
+                    </ul>
+                `
+            }
+        };
+
+        function openToolDetail(key) {
+            const data = toolDetails[key];
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <div class="flex items-center gap-3 mb-4">
+                    <h3 class="text-xl font-bold text-white">${data.title}</h3>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-${data.color}-500/20 text-${data.color}-300 border border-${data.color}-500/30">${data.badge}</span>
+                </div>
+                <div class="text-xs text-gray-400 mb-3">開發團隊：${data.developer}</div>
+                ${data.content}
+                <button onclick="closeToolDetail()" class="w-full py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-xl text-xs font-bold transition-all">關閉視窗</button>
+            `;
+            document.getElementById('toolModal').classList.remove('hidden');
+        }
+
+        function closeToolDetail() {
+            document.getElementById('toolModal').classList.add('hidden');
+        }
+
+        // Quiz Logic
+        function nextQuizStep(step) {
+            document.querySelectorAll('.quiz-step').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`q${step}`).classList.remove('hidden');
+        }
+
+        function calculateQuizResult() {
+            const q1 = document.querySelector('input[name="q1"]:checked').value;
+            const q2 = document.querySelector('input[name="q2"]:checked').value;
+            const resultBox = document.getElementById('quizResultContent');
+
+            let recommendation = "";
+            
+            if (q1 === 'traditional') {
+                recommendation = `
+                    <div class="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 mb-3">
+                        <div class="text-emerald-400 font-bold text-base mb-1">推薦組合：GitHub Copilot (+ Claude 3.5 Web)</div>
+                        <p class="text-xs text-gray-300">因為你習慣目前的 IDE 且無法更換，直接安裝 GitHub Copilot 外掛是最佳選擇。遭遇複雜架構難題時，可搭配 Claude 3.5 Sonnet Web 版進行諮詢。</p>
+                    </div>
+                `;
+            } else if (q2 === 'agent') {
+                recommendation = `
+                    <div class="p-4 rounded-xl bg-cyan-950/40 border border-cyan-500/40 mb-3">
+                        <div class="text-cyan-400 font-bold text-base mb-1">推薦黃金組合：Windsurf + Claude 3.5 Sonnet</div>
+                        <p class="text-xs text-gray-300"> Windsurf 的 Cascade Agent 具備優異的自主 Terminal 命令執行與 Bug 自動偵測修正能力，最適合喜好高自主除錯流程的你！</p>
+                    </div>
+                `;
+            } else {
+                recommendation = `
+                    <div class="p-4 rounded-xl bg-purple-950/40 border border-purple-500/40 mb-3">
+                        <div class="text-purple-300 font-bold text-base mb-1">推薦終極黃金組合：Cursor + Claude 3.5 Sonnet</div>
+                        <p class="text-xs text-gray-300"> Cursor 的 Composer 多檔案同時生成與 Codebase 索引能力是目前 Vibe Coding 的業界標準，能帶給你最震撼的開發快感！</p>
+                    </div>
+                `;
+            }
+
+            resultBox.innerHTML = recommendation;
+            document.querySelectorAll('.quiz-step').forEach(el => el.classList.add('hidden'));
+            document.getElementById('quizResult').classList.remove('hidden');
+        }
+
+        function resetQuiz() {
+            document.querySelectorAll('.quiz-step').forEach(el => el.classList.add('hidden'));
+            document.getElementById('q1').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
